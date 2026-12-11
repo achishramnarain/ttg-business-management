@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">TTG Business</string>
+    <string name="title_activity_main">TTG Business</string>
+    <string name="package_name">com.ttggroup.business</string>
+    <string name="custom_url_scheme">com.ttggroup.business</string>
+</resources>
