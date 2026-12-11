@@ -3,6 +3,8 @@ Add-Type -AssemblyName System.Drawing
 
 $sourcePath = Join-Path $PSScriptRoot '..\public\ttg-logo.png'
 $resourceRoot = Join-Path $PSScriptRoot '..\android\app\src\main\res'
+$webIconRoot = Join-Path $PSScriptRoot '..\public\icons'
+New-Item -ItemType Directory -Force -Path $webIconRoot | Out-Null
 $source = [System.Drawing.Bitmap]::FromFile((Resolve-Path $sourcePath))
 $background = $source.GetPixel(0, 0)
 $transparentLogo = [System.Drawing.Bitmap]::new(
@@ -78,6 +80,26 @@ foreach ($directory in $legacySizes.Keys) {
     $icon.Dispose()
 }
 
+foreach ($size in @(180, 192, 512)) {
+    $icon = [System.Drawing.Bitmap]::new(
+        $size,
+        $size,
+        [System.Drawing.Imaging.PixelFormat]::Format32bppArgb
+    )
+    $graphics = [System.Drawing.Graphics]::FromImage($icon)
+    $graphics.Clear([System.Drawing.Color]::FromArgb(9, 26, 56))
+    $graphics.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+    $logoWidth = [int]($size * 0.68)
+    $logoHeight = [int]($logoWidth * $source.Height / $source.Width)
+    $left = [int](($size - $logoWidth) / 2)
+    $top = [int](($size - $logoHeight) / 2)
+    $graphics.DrawImage($transparentLogo, $left, $top, $logoWidth, $logoHeight)
+    $fileName = if ($size -eq 180) { 'apple-touch-icon.png' } else { "icon-$size.png" }
+    $icon.Save((Join-Path $webIconRoot $fileName), [System.Drawing.Imaging.ImageFormat]::Png)
+    $graphics.Dispose()
+    $icon.Dispose()
+}
+
 $splashPaths = Get-ChildItem -Path $resourceRoot -Directory |
     Where-Object { $_.Name -like 'drawable*' } |
     ForEach-Object { Join-Path $_.FullName 'splash.png' } |
@@ -109,4 +131,4 @@ foreach ($splashPath in $splashPaths) {
 
 $transparentLogo.Dispose()
 $source.Dispose()
-Write-Output 'Generated Android launcher icons and branded splash screens from public/ttg-logo.png.'
+Write-Output 'Generated web/Android launcher icons and branded splash screens from public/ttg-logo.png.'

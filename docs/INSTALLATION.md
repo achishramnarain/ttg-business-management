@@ -79,6 +79,18 @@ npm run dev
 
 Open `http://localhost:3000`. Apply the Supabase migration and set `.env.local` before signing in. The website and its role-specific routes continue to be the backend/UI used by the Android wrapper.
 
+## Fastest phone install (PWA)
+
+The website now has a web app manifest and TTG-branded 192/512px install icons. For the quickest phone install, deploy it to a public HTTPS host, open its URL in Android Chrome, use **⋮ → Install app** (or **Add to Home screen**), and confirm. This installs a small home-screen web app; it is not an APK.
+
+To publish this private GitHub repository with Vercel:
+
+1. Sign in to <https://vercel.com/new> with the GitHub account that owns `achishramnarain/ttg-business-management`, import that private repository, and keep the detected Next.js defaults.
+2. Before deploying, add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` from your local `.env.local` in Vercel's project environment-variable settings. Add the values for Production (and Preview if desired). **Never add `SUPABASE_SERVICE_ROLE_KEY`, `SEED_PASSWORD`, or other server secrets as `NEXT_PUBLIC_*` variables.**
+3. Deploy. In Supabase Authentication → URL Configuration, set the deployed HTTPS origin as the Site URL and add it to the allowed redirect URLs. Open the Vercel HTTPS URL on the phone and install from Chrome.
+
+For an APK after deployment, set `CAPACITOR_SERVER_URL` to that HTTPS URL, install JDK 17 and Android SDK Platform 34 / Build Tools 34.0.0, then run `npm run android:apk`. The debug APK appears at `android\app\build\outputs\apk\debug\app-debug.apk`. To provide a QR download, upload that APK to a public HTTPS file location and encode its **direct download URL** as a QR; a QR to `localhost`, a LAN address, or a private GitHub repository will not work for other phones. Rebuild the APK after changing its website URL.
+
 ## Android app (Capacitor)
 
 The Android project is a WebView shell around the hosted TTG Next.js app so server-rendered workflows and Supabase sessions remain intact. It is not a bundled offline Next.js export. The native app must point at a reachable deployed TTG HTTPS address for customer use.
